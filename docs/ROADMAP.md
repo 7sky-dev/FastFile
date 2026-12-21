@@ -5,7 +5,7 @@ Every stage ends with a working, tested version that can be shown.
 ## Stage 1: Rust core + CLI ✅
 
 - [x] Cargo workspace: `fastfile-core` (library) and `fastfile-cli` (the `fastfile` binary)
-- [x] Lints: `unsafe_code = "forbid"`, `clippy::pedantic`; `rustfmt`; CI on Windows/macOS/Linux
+- [x] Lints: `unsafe_code = "forbid"`, `clippy::pedantic`; `rustfmt`; CI on Windows and Linux
 - [x] Frames, AES-256-GCM channel, X25519/Ed25519 handshake with SAS, fingerprint pinning
 - [x] Transfer: OFFER/ACCEPT/REJECT, DATA, SHA-256 on the fly, CANCEL from both sides, writing to `.part` + `rename`
 - [x] Discovery over UDP multicast on every interface + `PeerRegistry`
