@@ -103,19 +103,29 @@ To pair, open **Pair a phone** (QR icon) on the computer and tap the scan icon o
 
 ### Releases and updates
 
-Desktop builds update themselves from GitHub Releases with
-[`tauri-plugin-updater`](https://v2.tauri.app/plugin/updater/). Every update is signed, and the app
-refuses anything that does not verify. To enable it:
+Pushing a version tag (`git tag v0.1.0 && git push origin v0.1.0`) runs
+[`.github/workflows/release.yml`](.github/workflows/release.yml). It builds the Windows installer, the
+Linux AppImage and `.deb`, and a signed Android APK, and attaches them to a **draft** release together
+with `latest.json`. Publishing the draft makes it the latest release.
 
-1. Create the signing key once: `pnpm tauri signer generate -w ~/.tauri/fastfile.key`. Keep the private
-   key and its password secret (as `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
-   in CI).
-2. Put the **public** key in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json` and set
-   `bundle.createUpdaterArtifacts` to `true`.
-3. Publish each release with `tauri-action`, which uploads the installers, their `.sig` files and
-   `latest.json` to the endpoint already configured (`releases/latest/download/latest.json`).
+Desktop builds update themselves from that `latest.json` with
+[`tauri-plugin-updater`](https://v2.tauri.app/plugin/updater/). Every update is signed with a minisign
+key whose public half is in `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`, and the app
+refuses anything that does not verify. Builds without a public key say so in the settings and never
+check.
 
-Builds without a public key (like local ones) say so in the settings and never check.
+The release workflow needs these repository secrets:
+
+| Secret | What it is |
+| --- | --- |
+| `TAURI_SIGNING_PRIVATE_KEY` | the updater key from `pnpm tauri signer generate` |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | its password |
+| `ANDROID_KEY_BASE64` | the Android keystore (`.jks`), base64-encoded |
+| `ANDROID_KEY_ALIAS` | the key alias in the keystore |
+| `ANDROID_KEY_PASSWORD` | the keystore and key password |
+
+For a local signed APK, put the same three values in `src-tauri/gen/android/keystore.properties`
+(`keyAlias`, `password`, `storeFile`); the file is gitignored.
 
 ## Command line
 
