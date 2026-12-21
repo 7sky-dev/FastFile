@@ -39,6 +39,9 @@ pub const MAX_PREVIEW_BYTES: usize = 48 * 1024;
 pub const MAX_FRAME_SIZE: usize = 1024 * 1024;
 
 pub const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// How long a receiver that stopped a transfer keeps reading, so the sender gets its CANCEL.
+pub const CANCEL_LINGER: Duration = Duration::from_secs(2);
 /// How long the sender waits for a human to accept or reject.
 pub const DECISION_TIMEOUT: Duration = Duration::from_mins(2);
 /// A connection with no traffic for this long is considered dead. Exceeds [`DECISION_TIMEOUT`].

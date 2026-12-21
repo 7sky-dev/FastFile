@@ -18,8 +18,8 @@ use tokio_util::sync::CancellationToken;
 
 use crate::channel::ChannelWriter;
 use crate::constants::{
-    DISCOVERY_MULTICAST_GROUP, DISCOVERY_PORT, HANDSHAKE_TIMEOUT, MAX_CONCURRENT_RECEIVES, MAX_CONNECTIONS_PER_HOST,
-    MAX_TEXT_BYTES, PARTIAL_FILE_MAX_AGE,
+    CANCEL_LINGER, DISCOVERY_MULTICAST_GROUP, DISCOVERY_PORT, HANDSHAKE_TIMEOUT, MAX_CONCURRENT_RECEIVES,
+    MAX_CONNECTIONS_PER_HOST, MAX_TEXT_BYTES, PARTIAL_FILE_MAX_AGE,
 };
 use crate::crypto::{Fingerprint, Identity};
 use crate::discovery::{DiscoveredPeer, DiscoveryConfig, LanDiscovery, PeerEvent, ipv4_interfaces};
@@ -601,6 +601,12 @@ impl FastFile {
             self.lock_receives().remove(id);
         }
         writer.close().await;
+        if result.is_err() {
+            // Give the sender time to read our CANCEL. Closing with its data still unread resets
+            // the connection, and Windows then drops what we sent before the reset.
+            let drain = async { while inbox.expect().await.is_ok() {} };
+            let _ = tokio::time::timeout(CANCEL_LINGER, drain).await;
+        }
         result.map(|result| (peer, Incoming::Transfer(result)))
     }
 
