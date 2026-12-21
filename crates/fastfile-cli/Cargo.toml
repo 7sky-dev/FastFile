@@ -1,0 +1,27 @@
+[package]
+name = "fastfile-cli"
+description = "FastFile command line: discover devices and send files securely over the local network."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "fastfile"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+console.workspace = true
+dialoguer.workspace = true
+dirs.workspace = true
+fastfile-core = { workspace = true, features = ["keychain"] }
+indicatif.workspace = true
+qrcode.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[lints]
+workspace = true

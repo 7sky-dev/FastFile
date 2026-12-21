@@ -1,0 +1,10 @@
+/target/
+node_modules/
+dist/
+.fastfile-dev/
+*.fastfile-part
+.DS_Store
+apps/desktop/src-tauri/gen/schemas/
+*.tsbuildinfo
+_to_delete/
+*.bundle

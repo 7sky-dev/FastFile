@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">"FastFile"</string>
+    <string name="main_activity_title">"FastFile"</string>
+    <string name="receive_channel_name">Ready to receive</string>
+    <string name="receive_channel_description">Shown while FastFile stays visible to nearby devices in the background.</string>
+    <string name="receive_notification_title">FastFile is ready to receive</string>
+    <string name="receive_notification_text">Nearby devices can send you files. Swipe the app away to stop.</string>
+    <string name="share_title">Send with FastFile</string>
+</resources>

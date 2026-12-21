@@ -1,0 +1,7 @@
+<resources>
+    <string name="receive_channel_name">Gotowy do odbioru</string>
+    <string name="receive_channel_description">Widoczne, gdy FastFile pozostaje widoczny dla urządzeń w pobliżu w tle.</string>
+    <string name="receive_notification_title">FastFile jest gotowy do odbioru</string>
+    <string name="receive_notification_text">Urządzenia w pobliżu mogą wysyłać Ci pliki. Zamknij aplikację z ostatnich, aby zakończyć.</string>
+    <string name="share_title">Wyślij przez FastFile</string>
+</resources>

@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic colours. Components use these names only, so a theme is just a set of variables. */
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f0f1f6;
+  --border: #e3e5ee;
+  --text: #13141b;
+  --muted: #6a6f82;
+  --accent: #6b5cff;
+  --accent-2: #2fb3ff;
+  --accent-soft: #ecebff;
+  --success: #16a34a;
+  --success-soft: #e7f7ed;
+  --danger: #e5484d;
+  --danger-soft: #fdecec;
+  --warning: #d97706;
+  --shadow: 0 1px 2px rgb(16 18 30 / 0.04), 0 4px 16px rgb(16 18 30 / 0.05);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0c11;
+  --surface: #13151c;
+  --surface-2: #1a1d26;
+  --border: #252935;
+  --text: #eceef5;
+  --muted: #8a8fa3;
+  --accent: #8a7dff;
+  --accent-2: #3dbdff;
+  --accent-soft: #221f3d;
+  --success: #34d27a;
+  --success-soft: #11291c;
+  --danger: #ff6369;
+  --danger-soft: #331618;
+  --warning: #f5a524;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --shadow-card: var(--shadow);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-user-select: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 99px;
+  }
+}
+
+@utility card {
+  @apply bg-surface border-line shadow-card rounded-2xl border;
+}
+
+@utility gradient-accent {
+  background-image: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

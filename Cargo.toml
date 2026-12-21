@@ -1,0 +1,69 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/desktop/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+repository = "https://github.com/7sky-dev/FastFile"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+fastfile-core = { path = "crates/fastfile-core" }
+
+aes-gcm = "0.11"
+anyhow = "1"
+base64 = "0.23"
+clap = { version = "4.6", features = ["derive"] }
+console = "0.16"
+dialoguer = "0.12"
+dirs = "7"
+ed25519-dalek = "3"
+getrandom = "0.4"
+hex = "0.4"
+hkdf = "0.13"
+if-addrs = "0.16"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+indicatif = "0.18"
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+socket2 = { version = "0.6", features = ["all"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "io-util", "fs", "time", "sync", "signal"] }
+ts-rs = { version = "12", default-features = false, features = ["serde-compat", "no-serde-warnings"] }
+tokio-util = "0.7"
+x25519-dalek = { version = "3", features = ["getrandom"] }
+zeroize = "1"
+zstd = { version = "0.14", default-features = false }
+keyring = "4"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+cast_possible_truncation = "allow"
+must_use_candidate = "allow"
+doc_markdown = "allow"
+
+# Crypto is optimised even in debug builds: unoptimised AES-GCM and SHA-256 run at ~10 MB/s, which
+# makes `pnpm tauri dev` useless for testing big files. The core crate is included because the
+# generic AEAD code is compiled (monomorphised) inside it.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.fastfile-core]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

@@ -1,0 +1,51 @@
+[package]
+name = "fastfile-desktop"
+description = "FastFile desktop app (Tauri 2). The same crate builds for Android and iOS."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+
+[lib]
+# staticlib/cdylib are needed by Tauri's mobile targets.
+name = "fastfile_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+fastfile-core.workspace = true
+qrcode.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sys-locale = "0.3"
+tauri = { version = "2", features = [] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-opener = "2"
+tokio.workspace = true
+tokio-util.workspace = true
+
+# Only desktops have a tray, a single-instance lock, a keychain we can use and images in the clipboard.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+fastfile-core = { workspace = true, features = ["keychain"] }
+image.workspace = true
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+
+# Phones scan QR codes, and pick files as content URIs that only the fs plugin can open.
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-barcode-scanner = "2"
+tauri-plugin-fs = "2"
+
+[dev-dependencies]
+# `cargo test -p fastfile-desktop export_bindings` writes the UI's TypeScript types.
+fastfile-core = { workspace = true, features = ["ts"] }
+ts-rs.workspace = true
+
+[lints]
+workspace = true
