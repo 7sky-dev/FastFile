@@ -213,7 +213,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("fastfile-history-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let history = History::load(&dir);
-        assert!(history.entries().is_empty());
+        assert_eq!(history.entries().len(), 0);
 
         let files = [meta(0, "Album/a.jpg"), meta(1, "Album/b.jpg"), meta(2, "notes.txt")];
         let started = Started::incoming(peer(), &files, Some("hi".into()), 30);
@@ -228,7 +228,7 @@ mod tests {
         assert_eq!(entries[1].file_count, 3);
 
         reloaded.clear().unwrap();
-        assert!(History::load(&dir).entries().is_empty());
+        assert_eq!(History::load(&dir).entries().len(), 0);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

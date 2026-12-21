@@ -424,7 +424,7 @@ mod tests {
 
         let lost = registry.prune(start + Duration::from_secs(2));
         assert!(matches!(lost.as_slice(), [PeerEvent::Lost(_)]));
-        assert!(registry.list().is_empty());
+        assert_eq!(registry.list().len(), 0);
     }
 
     #[test]

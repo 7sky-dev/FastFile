@@ -189,11 +189,11 @@ async fn a_text_arrives_alone_or_with_files() {
     let mut request = setup.request(vec![]).await;
     request.text = Some(link.clone());
     let summary = setup.sender.send(request, accept_peer, &CancellationToken::new(), |_| {}, |_| {}).await.unwrap();
-    assert!(summary.files.is_empty());
+    assert_eq!(summary.files.len(), 0);
     match setup.outcome().await {
         Event::ReceiveCompleted { result: ReceiveResult::Completed { text, files, .. }, .. } => {
             assert_eq!(text.as_deref(), Some(link.as_str()));
-            assert!(files.is_empty());
+            assert_eq!(files.len(), 0);
         }
         other => panic!("unexpected {other:?}"),
     }
@@ -578,7 +578,7 @@ async fn a_resume_that_does_not_match_is_caught_and_discarded() {
         .await;
     assert!(matches!(error, Err(Error::IntegrityCheckFailed(_))), "{error:?}");
     assert!(matches!(setup.outcome().await, Event::ReceiveFailed { .. }));
-    assert!(list(&setup.downloads).await.is_empty(), "the bad partial file was deleted");
+    assert_eq!(list(&setup.downloads).await.len(), 0, "the bad partial file was deleted");
 
     // So the next attempt starts over and succeeds.
     let summary = setup
