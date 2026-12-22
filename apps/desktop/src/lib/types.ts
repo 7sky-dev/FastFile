@@ -14,21 +14,17 @@ import type { SendProgressEvent } from "./bindings/SendProgressEvent";
 import type { SendStateEvent } from "./bindings/SendStateEvent";
 import type { UpdateProgressEvent } from "./bindings/UpdateProgressEvent";
 
-export type { DeviceInfo } from "./bindings/DeviceInfo";
 export type { DeviceType } from "./bindings/DeviceType";
-export type { Direction } from "./bindings/Direction";
 export type { DiscoveredPeer } from "./bindings/DiscoveredPeer";
 export type { ErrorKind } from "./bindings/ErrorKind";
 export type { FileMeta } from "./bindings/FileMeta";
 export type { HistoryEntry } from "./bindings/HistoryEntry";
 export type { Identity } from "./bindings/Identity";
-export type { KeyLocation } from "./bindings/KeyLocation";
-export type { Outcome } from "./bindings/Outcome";
+export type { LanguageChoice } from "./bindings/LanguageChoice";
 export type { PairingQr } from "./bindings/PairingQr";
 export type { PeerSummary } from "./bindings/PeerSummary";
 export type { Preview } from "./bindings/Preview";
 export type { Progress } from "./bindings/Progress";
-export type { ReceiveResult } from "./bindings/ReceiveResult";
 export type { SendState } from "./bindings/SendState";
 export type { SendSummary } from "./bindings/SendSummary";
 export type { Settings } from "./bindings/Settings";
@@ -37,7 +33,6 @@ export type { TransferredFile } from "./bindings/TransferredFile";
 export type { TrustedDevice } from "./bindings/TrustedDevice";
 export type { UpdateError } from "./bindings/UpdateError";
 export type { UpdateInfo } from "./bindings/UpdateInfo";
-export type { UpdateProgressEvent } from "./bindings/UpdateProgressEvent";
 
 /** Events pushed by the backend, by name (see `src-tauri/src/state.rs` and `commands.rs`). */
 export interface BackendEvents {

@@ -1,9 +1,10 @@
 // A deliberately tiny i18n layer: two languages, typed keys, `{name}` placeholders.
 // English is the source of truth; every other dictionary must have the same keys.
 
+import type { LanguageChoice } from "./types";
+
 const en = {
   "app.tagline": "Secure file transfer over your network",
-  "me.title": "This device",
   "me.fingerprint": "Fingerprint",
   "me.downloads": "Received files",
 
@@ -20,7 +21,6 @@ const en = {
   "peers.pickDevices": "Tick the devices to send to",
   "peers.sendToMany": "Send to {count} devices",
 
-  "send.title": "Send",
   "send.dropTitle": "Drop files or folders here",
   "send.dropHint": "Then pick a device on the left. You can also drop straight onto a device.",
   "send.pickTitle": "Pick files to send",
@@ -28,7 +28,6 @@ const en = {
   "send.addFiles": "Add files",
   "send.addFolder": "Add folder",
   "send.clear": "Clear",
-  "send.folder": "Folder",
   "send.remove": "Remove",
   "send.count": "{count} items ready",
   "send.countOne": "1 item ready",
@@ -103,6 +102,8 @@ const en = {
 
   "qr.open": "Pair a phone",
   "qr.scan": "Scan QR code",
+  "qr.scanHint": "Point the camera at the QR code on your computer",
+  "qr.cancel": "Cancel",
   "qr.title": "Pair a phone",
   "qr.showHint": "Open FastFile on your phone, tap the scan button and point the camera at this code.",
   "qr.waiting": "Waiting for a scan · expires in {time}",
@@ -128,11 +129,12 @@ const en = {
   "settings.autoAccept": "Accept automatically from trusted devices",
   "settings.autoAcceptHint": "Only devices you paired with a code. Everyone else still asks.",
   "settings.app": "App",
+  "settings.language": "Language",
+  "settings.languageSystem": "System",
   "settings.notifications": "Notifications",
   "settings.notificationsHint": "When files arrive while FastFile is in the background.",
   "settings.tray": "Keep running in the tray",
   "settings.trayHint": "Closing the window keeps this device visible and ready to receive.",
-  "settings.saved": "Saved",
   "settings.history": "Keep transfer history",
   "settings.historyHint": "A list of finished transfers on this device only. Turning it off keeps what is already there.",
   "updates.title": "Updates",
@@ -191,7 +193,6 @@ export type MessageKey = keyof typeof en;
 
 const pl: Record<MessageKey, string> = {
   "app.tagline": "Bezpieczne przesyłanie plików w sieci lokalnej",
-  "me.title": "To urządzenie",
   "me.fingerprint": "Odcisk klucza",
   "me.downloads": "Odebrane pliki",
 
@@ -208,7 +209,6 @@ const pl: Record<MessageKey, string> = {
   "peers.pickDevices": "Zaznacz urządzenia",
   "peers.sendToMany": "Wyślij do {count} urządzeń",
 
-  "send.title": "Wyślij",
   "send.dropTitle": "Upuść tutaj pliki lub foldery",
   "send.dropHint": "Potem wybierz urządzenie po lewej. Możesz też upuścić je od razu na urządzenie.",
   "send.pickTitle": "Wybierz pliki do wysłania",
@@ -216,7 +216,6 @@ const pl: Record<MessageKey, string> = {
   "send.addFiles": "Dodaj pliki",
   "send.addFolder": "Dodaj folder",
   "send.clear": "Wyczyść",
-  "send.folder": "Folder",
   "send.remove": "Usuń",
   "send.count": "Gotowe do wysłania: {count}",
   "send.countOne": "Gotowe do wysłania: 1",
@@ -291,6 +290,8 @@ const pl: Record<MessageKey, string> = {
 
   "qr.open": "Sparuj telefon",
   "qr.scan": "Zeskanuj kod QR",
+  "qr.scanHint": "Skieruj aparat na kod QR na komputerze",
+  "qr.cancel": "Anuluj",
   "qr.title": "Sparuj telefon",
   "qr.showHint": "Otwórz FastFile na telefonie, stuknij przycisk skanowania i skieruj aparat na ten kod.",
   "qr.waiting": "Czekam na skan · wygasa za {time}",
@@ -316,11 +317,12 @@ const pl: Record<MessageKey, string> = {
   "settings.autoAccept": "Akceptuj automatycznie od zaufanych urządzeń",
   "settings.autoAcceptHint": "Tylko urządzenia sparowane kodem. Pozostałe nadal pytają.",
   "settings.app": "Aplikacja",
+  "settings.language": "Język",
+  "settings.languageSystem": "Systemowy",
   "settings.notifications": "Powiadomienia",
   "settings.notificationsHint": "Gdy pliki przychodzą, a FastFile działa w tle.",
   "settings.tray": "Działaj w zasobniku",
   "settings.trayHint": "Zamknięcie okna zostawia urządzenie widoczne i gotowe do odbioru.",
-  "settings.saved": "Zapisano",
   "settings.history": "Zapisuj historię transferów",
   "settings.historyHint": "Lista zakończonych transferów, tylko na tym urządzeniu. Wyłączenie zostawia to, co już jest.",
   "updates.title": "Aktualizacje",
@@ -378,14 +380,41 @@ const pl: Record<MessageKey, string> = {
 const dictionaries = { en, pl } as const;
 export type Language = keyof typeof dictionaries;
 
-function detectLanguage(): Language {
+const STORAGE_KEY = "fastfile.language";
+
+function storedChoice(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function detectLanguage(choice: string | null = storedChoice()): Language {
   const forced = new URLSearchParams(globalThis.location?.search ?? "").get("lang");
   if (forced === "en" || forced === "pl") return forced;
+  if (choice === "en" || choice === "pl") return choice;
   return globalThis.navigator?.language?.toLowerCase().startsWith("pl") ? "pl" : "en";
 }
 
-export const language: Language = detectLanguage();
-const messages: Record<MessageKey, string> = dictionaries[language];
+/** The language in use. A live binding: importers see it change. */
+export let language: Language = detectLanguage();
+let messages: Record<MessageKey, string> = dictionaries[language];
+
+/**
+ * Applies the language setting. The choice is also kept in the browser storage, because the first
+ * paint happens before the settings arrive. `App` re-renders everything when `language` changes.
+ */
+export function setLanguage(choice: LanguageChoice) {
+  try {
+    if (choice === "system") localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, choice);
+  } catch {
+    // No storage: the choice still applies, only the first paint may differ.
+  }
+  language = detectLanguage(choice);
+  messages = dictionaries[language];
+}
 
 export function t(key: MessageKey, vars?: Record<string, string | number>): string {
   const template = messages[key];

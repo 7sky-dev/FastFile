@@ -86,7 +86,7 @@ Postponed:
 - [x] **Sending to several devices at once:** "Several" mode in the device list, a separate transfer to
       each; pairing code questions queued
 - [x] **Automatic updates** (desktop, `tauri-plugin-updater`): a check at startup, a banner, download with
-      progress and restart; only signed updates. Still missing: the signing key and published releases
+      progress and restart; only signed updates
       (see README, "Releases and updates")
 - [x] **Photo previews before accepting:** the DETAILS message (0x1A) with JPEG thumbnails (up to 12,
       256 px, EXIF, the `image` crate); a new device gets text and thumbnails only after the sender

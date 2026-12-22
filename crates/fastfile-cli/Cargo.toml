@@ -16,7 +16,6 @@ anyhow.workspace = true
 clap.workspace = true
 console.workspace = true
 dialoguer.workspace = true
-dirs.workspace = true
 fastfile-core = { workspace = true, features = ["keychain"] }
 indicatif.workspace = true
 qrcode.workspace = true

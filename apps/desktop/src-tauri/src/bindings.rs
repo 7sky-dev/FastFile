@@ -18,6 +18,7 @@ use crate::settings::Settings;
 use crate::state::{
     IncomingDetailsEvent, IncomingRequestEvent, ReceiveCompletedEvent, ReceiveFailedEvent, ReceiveProgressEvent,
 };
+use crate::texts::LanguageChoice;
 use crate::updater::{UpdateError, UpdateInfo, UpdateProgressEvent};
 
 #[test]
@@ -35,6 +36,7 @@ fn export_bindings() {
         TransferError::export_all(&config),
         TrustedDevice::export_all(&config),
         Settings::export_all(&config),
+        LanguageChoice::export_all(&config),
         IncomingRequestEvent::export_all(&config),
         IncomingDetailsEvent::export_all(&config),
         ReceiveProgressEvent::export_all(&config),

@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# FastFile: the QR scanner (ML Kit) creates its components through reflection. AGP 9 no longer
+# keeps constructors implicitly, so without these rules release builds crash when scanning.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }
+-keep class com.google.mlkit.** { *; }

@@ -9,6 +9,8 @@ import type { PickedFile } from "../types";
 import type { Backend } from "./backend";
 
 export function createTauriBackend(): Backend {
+  /** Counts camera sessions, so a late cancel never hits a newer one. */
+  let scans = 0;
   return {
     kind: "tauri",
     identity: () => invoke("identity"),
@@ -25,14 +27,27 @@ export function createTauriBackend(): Backend {
     startPairing: () => invoke("start_pairing"),
     stopPairing: () => invoke("stop_pairing"),
     pair: (link) => invoke("pair", { link }),
-    async scanQr() {
+    async scanQr(onCamera) {
       // Only bundled on phones; loaded on demand so desktops never touch it.
       const scanner = await import("@tauri-apps/plugin-barcode-scanner");
       if ((await scanner.checkPermissions()) !== "granted" && (await scanner.requestPermissions()) !== "granted") {
         throw new Error("camera permission denied");
       }
-      const result = await scanner.scan({ formats: [scanner.Format.QRCode], windowed: false });
+      scans += 1;
+      onCamera();
+      // Windowed: the camera is drawn behind the (then transparent) page, so our Cancel is on top.
+      const result = await scanner.scan({ formats: [scanner.Format.QRCode], windowed: true });
       return result.content || null;
+    },
+    async cancelScan() {
+      const scanner = await import("@tauri-apps/plugin-barcode-scanner");
+      const cancelled = scans;
+      await scanner.cancel();
+      // The plugin cannot stop a camera that is still starting: ask again once it surely runs,
+      // or it would stay on behind the page.
+      setTimeout(() => {
+        if (scans === cancelled) void scanner.cancel().catch(() => {});
+      }, 1500);
     },
     history: () => invoke("history"),
     clearHistory: () => invoke("clear_history"),

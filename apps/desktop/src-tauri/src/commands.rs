@@ -290,7 +290,14 @@ pub async fn save_settings(app: AppHandle, state: State<'_, AppState>, settings:
     let downloads = settings.download_directory.clone().unwrap_or_else(|| platform::default_download_directory(&app));
     state.engine.update(Some(alias), Some(downloads)).await.map_err(|error| error.to_string())?;
     settings.save(state.engine.home().directory()).map_err(|error| error.to_string())?;
-    *lock(&state.settings) = settings.clone();
+    let previous = std::mem::replace(&mut *lock(&state.settings), settings.clone());
+    #[cfg(desktop)]
+    if previous.language != settings.language {
+        // The settings are saved; a tray left in the old language is not worth an error.
+        let _ = crate::tray::translate(&app, crate::texts::Texts::of(&settings));
+    }
+    #[cfg(mobile)]
+    drop(previous);
     Ok(settings)
 }
 

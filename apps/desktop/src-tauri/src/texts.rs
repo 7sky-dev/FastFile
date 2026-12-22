@@ -1,4 +1,22 @@
-//! The few strings the native side shows itself (tray menu, notifications), in the OS language.
+//! The few strings the native side shows itself (tray menu, notifications), in the language chosen in the
+//! settings (the OS language by default).
+
+use serde::{Deserialize, Serialize};
+
+use crate::settings::Settings;
+
+/// The language setting.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+pub enum LanguageChoice {
+    #[default]
+    #[serde(rename = "system")]
+    System,
+    #[serde(rename = "en")]
+    English,
+    #[serde(rename = "pl")]
+    Polish,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Language {
@@ -7,7 +25,7 @@ pub enum Language {
 }
 
 impl Language {
-    pub fn of_system() -> Self {
+    fn of_system() -> Self {
         match sys_locale::get_locale() {
             Some(locale) if locale.to_lowercase().starts_with("pl") => Self::Polish,
             _ => Self::English,
@@ -19,6 +37,14 @@ impl Language {
 pub struct Texts(pub Language);
 
 impl Texts {
+    pub fn of(settings: &Settings) -> Self {
+        Self(match settings.language {
+            LanguageChoice::System => Language::of_system(),
+            LanguageChoice::English => Language::English,
+            LanguageChoice::Polish => Language::Polish,
+        })
+    }
+
     fn pick(self, en: &'static str, pl: &'static str) -> &'static str {
         match self.0 {
             Language::English => en,
@@ -108,6 +134,13 @@ pub fn format_bytes(bytes: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_chosen_language_overrides_the_system() {
+        let title = |language| Texts::of(&Settings { language, ..Settings::default() }).failed_title();
+        assert_eq!(title(LanguageChoice::English), "Transfer failed");
+        assert_eq!(title(LanguageChoice::Polish), "Transfer nie powiódł się");
+    }
 
     #[test]
     fn sizes_are_short() {

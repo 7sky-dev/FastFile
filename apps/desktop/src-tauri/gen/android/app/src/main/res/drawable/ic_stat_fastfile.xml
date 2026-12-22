@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status bar icon: two opposite arrows, white on transparent as Android requires. -->
+<!-- Status bar icon: a split lightning bolt, white on transparent as Android requires. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,5 +7,5 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M16,3l5,5 -5,5v-3.5H8V6.5h8V3zM8,11l-5,5 5,5v-3.5h8v-3H8V11z" />
+        android:pathData="M14,2L5,12.2H10.4ZM10,22L19,11.2H12.9Z" />
 </vector>

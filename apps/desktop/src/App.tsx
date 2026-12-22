@@ -6,6 +6,7 @@ import { HistorySheet } from "./components/HistorySheet";
 import { IncomingDialog } from "./components/IncomingDialog";
 import { PairingDialog } from "./components/PairingDialog";
 import { QrPairingDialog } from "./components/QrPairingDialog";
+import { ScanOverlay } from "./components/ScanOverlay";
 import { SendPanel } from "./components/SendPanel";
 import { SettingsSheet } from "./components/SettingsSheet";
 import { TextDialog } from "./components/TextDialog";
@@ -15,15 +16,25 @@ import { UpdateBanner } from "./components/UpdateBanner";
 import { backend } from "./lib/backend";
 import { language } from "./lib/i18n";
 import { connectBackend } from "./store/actions";
+import { useSettings } from "./store/settings";
 
 export function App() {
   useEffect(() => {
-    document.documentElement.lang = language;
     const connected = connectBackend();
-    if (backend.kind === "mock") void connected.then(() => import("./dev/scenes").then(({ playScene }) => playScene()));
+    if (import.meta.env.DEV && backend.kind === "mock") void connected.then(() => import("./dev/scenes").then(({ playScene }) => playScene()));
     return () => void connected.then((disconnect) => disconnect());
   }, []);
 
+  // Texts are plain function calls, so a new language needs everything rendered again.
+  useSettings((state) => state.settings?.language);
+  const current = language;
+  useEffect(() => {
+    document.documentElement.lang = current;
+  }, [current]);
+  return <MainWindow key={current} />;
+}
+
+function MainWindow() {
   return (
     <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
       <Header />
@@ -43,6 +54,7 @@ export function App() {
       <SettingsSheet />
       <HistorySheet />
       <Toast />
+      <ScanOverlay />
     </div>
   );
 }

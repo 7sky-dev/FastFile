@@ -2,19 +2,31 @@
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Wry};
 
 use crate::commands::open_download_folder;
 use crate::state::{AppState, show_window};
 use crate::texts::Texts;
 
-pub fn create(app: &AppHandle, texts: Texts) -> tauri::Result<()> {
+const ID: &str = "main";
+
+fn menu(app: &AppHandle, texts: Texts) -> tauri::Result<Menu<Wry>> {
     let show = MenuItem::with_id(app, "show", texts.show(), true, None::<&str>)?;
     let downloads = MenuItem::with_id(app, "downloads", texts.open_downloads(), true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", texts.quit(), true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &downloads, &PredefinedMenuItem::separator(app)?, &quit])?;
+    Menu::with_items(app, &[&show, &downloads, &PredefinedMenuItem::separator(app)?, &quit])
+}
 
-    let mut tray = TrayIconBuilder::with_id("main")
+/// The language changed.
+pub fn translate(app: &AppHandle, texts: Texts) -> tauri::Result<()> {
+    let Some(tray) = app.tray_by_id(ID) else { return Ok(()) };
+    tray.set_menu(Some(menu(app, texts)?))?;
+    tray.set_tooltip(Some(texts.tooltip()))
+}
+
+pub fn create(app: &AppHandle, texts: Texts) -> tauri::Result<()> {
+    let menu = menu(app, texts)?;
+    let mut tray = TrayIconBuilder::with_id(ID)
         .tooltip(texts.tooltip())
         .menu(&menu)
         .show_menu_on_left_click(false)

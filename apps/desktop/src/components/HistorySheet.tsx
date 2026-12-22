@@ -141,7 +141,7 @@ const outcomeColor: Record<Exclude<HistoryEntry["outcome"], "completed">, string
 };
 
 /** "IMG_1.jpg +2 more", "214 files in Mountains" style labels, or the text preview alone. */
-export function entryLabel({ items, fileCount, text }: Pick<HistoryEntry, "items" | "fileCount" | "text">): string {
+function entryLabel({ items, fileCount, text }: Pick<HistoryEntry, "items" | "fileCount" | "text">): string {
   if (items.length === 0) return text ? t("text.message") : t("history.nothing");
   const first = items[0] ?? "";
   if (items.length === 1) return fileCount > 1 ? `${first} · ${t("transfers.files", { count: fileCount })}` : first;

@@ -116,6 +116,9 @@ export async function playScene() {
     case "qr":
       await useQrPairing.getState().show();
       break;
+    case "scan":
+      void useQrPairing.getState().scan();
+      break;
     case "qr-paired":
       await useQrPairing.getState().scan();
       break;

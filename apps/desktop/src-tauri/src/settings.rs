@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::texts::LanguageChoice;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[serde(rename_all = "camelCase", default)]
@@ -23,6 +25,8 @@ pub struct Settings {
     pub keep_history: bool,
     /// Look for a new version at start (desktop builds with an update server only).
     pub check_updates: bool,
+    /// Language of the UI, the tray menu and the notifications.
+    pub language: LanguageChoice,
 }
 
 impl Default for Settings {
@@ -35,6 +39,7 @@ impl Default for Settings {
             close_to_tray: true,
             keep_history: true,
             check_updates: true,
+            language: LanguageChoice::System,
         }
     }
 }
@@ -79,6 +84,15 @@ mod tests {
         assert_eq!(Settings::load(&dir), Settings::default());
         std::fs::write(dir.join("desktop-settings.json"), "{ not json").unwrap();
         assert_eq!(Settings::load(&dir), Settings::default());
+    }
+
+    #[test]
+    fn files_from_before_the_language_setting_still_load() {
+        let settings: Settings = serde_json::from_str(r#"{"alias":"Studio","closeToTray":false}"#).unwrap();
+        assert_eq!(settings.language, LanguageChoice::System);
+        assert_eq!(settings.alias.as_deref(), Some("Studio"));
+        let chosen: Settings = serde_json::from_str(r#"{"language":"pl"}"#).unwrap();
+        assert_eq!(chosen.language, LanguageChoice::Polish);
     }
 
     #[test]

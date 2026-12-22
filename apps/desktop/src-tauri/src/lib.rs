@@ -49,7 +49,7 @@ pub fn run() {
             let handle = app.handle().clone();
             let state = tauri::async_runtime::block_on(AppState::start(handle))?;
             #[cfg(desktop)]
-            tray::create(app.handle(), state.texts)?;
+            tray::create(app.handle(), texts::Texts::of(&state::lock(&state.settings)))?;
             app.manage(state);
             Ok(())
         })

@@ -25,7 +25,7 @@ export interface Content {
 }
 
 /** Everything the user has lined up. */
-export function selectedContent(): Content {
+function selectedContent(): Content {
   const { items, text } = useSelection.getState();
   return { paths: items.map((item) => item.path), text };
 }
@@ -87,19 +87,11 @@ export async function copyText(text: string) {
 }
 
 /** The clipboard's image (a screenshot) becomes a PNG file to send. False if there is none. */
-export async function pasteImage(): Promise<boolean> {
+async function pasteImage(): Promise<boolean> {
   const path = await backend.pasteImage(`${t("paste.imageName")} ${timestamp(new Date())}`);
   if (!path) return false;
   useSelection.getState().add([path], "file");
   useUi.getState().flash("imagePasted");
-  return true;
-}
-
-/** The text from the clipboard becomes the text to send. */
-export async function pasteClipboard(): Promise<boolean> {
-  const text = await backend.readClipboard();
-  if (!text?.trim()) return false;
-  useSelection.getState().setText(text);
   return true;
 }
 
@@ -141,7 +133,7 @@ function startIncoming(request: IncomingRequest) {
 }
 
 /** "Photos/a.jpg", "Photos/b.jpg", "c.pdf" → "Photos", "c.pdf". */
-export function topLevel(names: string[]): string[] {
+function topLevel(names: string[]): string[] {
   return [...new Set(names.map((name) => name.split("/")[0] ?? name))];
 }
 

@@ -14,7 +14,7 @@ import { Dialog } from "./Dialog";
  */
 export function QrPairingDialog() {
   const { state, close, show } = useQrPairing();
-  const open = state.step !== "closed";
+  const open = state.step !== "closed" && state.step !== "scanning";
 
   return (
     <Dialog open={open} title={t("qr.title")} onDismiss={state.step === "pairing" ? undefined : close}>

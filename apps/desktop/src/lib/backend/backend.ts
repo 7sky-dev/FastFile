@@ -45,8 +45,12 @@ export interface Backend {
   stopPairing(): Promise<void>;
   /** Pairs with the device whose QR code was scanned. Rejects with a `TransferError`. */
   pair(link: string): Promise<PeerSummary>;
-  /** Opens the camera (phones only). Resolves with the scanned text, or null if cancelled. */
-  scanQr(): Promise<string | null>;
+  /**
+   * Opens the camera behind the page (phones only) and calls `onCamera` once it may be used.
+   * Resolves with the scanned text; rejects with "cancelled" after `cancelScan`.
+   */
+  scanQr(onCamera: () => void): Promise<string | null>;
+  cancelScan(): Promise<void>;
   /** Finished transfers, newest first. */
   history(): Promise<HistoryEntry[]>;
   clearHistory(): Promise<void>;

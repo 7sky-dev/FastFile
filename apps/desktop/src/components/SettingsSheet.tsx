@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { backend } from "../lib/backend";
 import { shortFingerprint } from "../lib/format";
 import { language, t } from "../lib/i18n";
+import type { LanguageChoice } from "../lib/types";
 import { useIsMobile } from "../lib/platform";
 import { refreshTrusted } from "../store/actions";
 import { usePeers } from "../store/peers";
@@ -146,6 +147,7 @@ function AppSection() {
   if (!settings) return null;
   return (
     <Section title={t("settings.app")}>
+      <LanguagePicker value={settings.language} onChange={(language) => void save({ language })} />
       <Switch
         label={t("settings.notifications")}
         hint={t("settings.notificationsHint")}
@@ -167,6 +169,36 @@ function AppSection() {
         onChange={(keepHistory) => void save({ keepHistory })}
       />
     </Section>
+  );
+}
+
+function LanguagePicker({ value, onChange }: { value: LanguageChoice; onChange(value: LanguageChoice): void }) {
+  // Languages are named in themselves, so they can be found from any other one.
+  const choices: [LanguageChoice, string][] = [
+    ["system", t("settings.languageSystem")],
+    ["en", "English"],
+    ["pl", "Polski"],
+  ];
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <span className="text-[13px] font-medium">{t("settings.language")}</span>
+      <div role="radiogroup" aria-label={t("settings.language")} className="bg-surface-2 flex rounded-xl p-1">
+        {choices.map(([choice, label]) => (
+          <button
+            key={choice}
+            type="button"
+            role="radio"
+            aria-checked={value === choice}
+            onClick={() => onChange(choice)}
+            className={`h-7 cursor-pointer rounded-lg px-2.5 text-xs font-medium transition ${
+              value === choice ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

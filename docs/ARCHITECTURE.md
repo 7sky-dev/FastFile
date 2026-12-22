@@ -206,6 +206,7 @@ commands and events.
 - **Settings** (`settings.rs`, `desktop-settings.json` next to the identity): the name and folder are
   changed in the running engine (`FastFile::update`), and the new name is announced on the network at
   once. Auto-accept applies only to devices already paired with a code.
+  The language (system, English or Polish) also covers the tray menu and the notifications.
 - **Key in the system store** (`core::keychain`, feature `keychain`): the core defines a `SecretVault`
   trait and an implementation on `keyring`. The app and the CLI use it for the default `~/.fastfile`,
   so they are the same device with the same trusted list. An existing key file is migrated, and when

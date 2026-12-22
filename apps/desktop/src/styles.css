@@ -14,7 +14,6 @@
   --accent-2: #2fb3ff;
   --accent-soft: #ecebff;
   --success: #16a34a;
-  --success-soft: #e7f7ed;
   --danger: #e5484d;
   --danger-soft: #fdecec;
   --warning: #d97706;
@@ -33,7 +32,6 @@
   --accent-2: #3dbdff;
   --accent-soft: #221f3d;
   --success: #34d27a;
-  --success-soft: #11291c;
   --danger: #ff6369;
   --danger-soft: #331618;
   --warning: #f5a524;
@@ -51,10 +49,8 @@
   --color-fg: var(--text);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2);
   --color-accent-soft: var(--accent-soft);
   --color-success: var(--success);
-  --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
@@ -87,6 +83,16 @@
     background-clip: padding-box;
     border-radius: 99px;
   }
+}
+
+/* The QR scanner draws the camera behind the page: hide everything but its overlay. */
+html.scanning,
+html.scanning body {
+  background: transparent;
+  color-scheme: light only;
+}
+html.scanning body {
+  visibility: hidden;
 }
 
 @utility card {

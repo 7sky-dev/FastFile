@@ -18,7 +18,7 @@ use tokio_util::sync::CancellationToken;
 use crate::history::{End, History, HistoryEntry, Started};
 use crate::platform;
 use crate::settings::Settings;
-use crate::texts::{Language, Texts, format_bytes};
+use crate::texts::{Texts, format_bytes};
 
 /// How long an incoming request waits for the user before it is declined automatically
 /// (shorter than the sender's own decision timeout).
@@ -37,9 +37,6 @@ pub struct AppState {
     /// Cancellation of outgoing transfers.
     pub sends: Arc<Mutex<HashMap<String, CancellationToken>>>,
     pub recorder: Arc<Recorder>,
-    /// Tray menu language (desktop only).
-    #[cfg_attr(mobile, allow(dead_code))]
-    pub texts: Texts,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -122,7 +119,6 @@ impl AppState {
         let history = History::load(config.home.directory());
         let settings = Arc::new(Mutex::new(settings));
         let recorder = Arc::new(Recorder::new(app.clone(), history, Arc::clone(&settings)));
-        let texts = Texts(Language::of_system());
         let incoming: Pending<bool> = Arc::default();
         let on_incoming = {
             let app = app.clone();
@@ -130,17 +126,24 @@ impl AppState {
             let settings = Arc::clone(&settings);
             let recorder = Arc::clone(&recorder);
             move |request: IncomingRequest| {
-                let auto_accept = request.trusted && lock(&settings).auto_accept_trusted;
-                let notify = lock(&settings).notifications;
+                let settings = lock(&settings).clone();
+                let auto_accept = request.trusted && settings.auto_accept_trusted;
                 recorder.start(&request.transfer.transfer_id, started_from(&request));
-                ask_user(app.clone(), Arc::clone(&incoming), request, auto_accept, notify, texts)
+                ask_user(
+                    app.clone(),
+                    Arc::clone(&incoming),
+                    request,
+                    auto_accept,
+                    settings.notifications,
+                    Texts::of(&settings),
+                )
             }
         };
         let (engine, events) = FastFile::new(config, on_incoming).await?;
         engine.start().await?;
-        tauri::async_runtime::spawn(forward_events(app, events, Arc::clone(&settings), Arc::clone(&recorder), texts));
+        tauri::async_runtime::spawn(forward_events(app, events, Arc::clone(&settings), Arc::clone(&recorder)));
 
-        Ok(Self { engine, settings, incoming, pairing: Arc::default(), sends: Arc::default(), recorder, texts })
+        Ok(Self { engine, settings, incoming, pairing: Arc::default(), sends: Arc::default(), recorder })
     }
 }
 
@@ -223,10 +226,13 @@ async fn forward_events(
     mut events: tokio::sync::mpsc::UnboundedReceiver<Event>,
     settings: Arc<Mutex<Settings>>,
     recorder: Arc<Recorder>,
-    texts: Texts,
 ) {
     while let Some(event) = events.recv().await {
-        let notify = lock(&settings).notifications && !window_focused(&app);
+        let (notify, texts) = {
+            let settings = lock(&settings);
+            (settings.notifications, Texts::of(&settings))
+        };
+        let notify = notify && !window_focused(&app);
         let _ = match event {
             Event::PeerFound(peer) => app.emit("peer-found", peer),
             Event::PeerUpdated(peer) => app.emit("peer-updated", peer),

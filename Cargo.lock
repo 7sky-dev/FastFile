@@ -1258,13 +1258,12 @@ dependencies = [
 
 [[package]]
 name = "fastfile-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
  "console",
  "dialoguer",
- "dirs",
  "fastfile-core",
  "indicatif",
  "qrcode",
@@ -1274,7 +1273,7 @@ dependencies = [
 
 [[package]]
 name = "fastfile-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",
@@ -1302,7 +1301,7 @@ dependencies = [
 
 [[package]]
 name = "fastfile-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fastfile-core",
  "image",

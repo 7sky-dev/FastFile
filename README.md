@@ -40,7 +40,7 @@ command line, the desktop app and the Android app.
   migrated automatically, with a file fallback where no keychain exists.
 - 🧬 **Types generated from Rust.** The UI's TypeScript types come from the Rust structs via `ts-rs`,
   so the front end and back end cannot drift apart (it already caught two mismatches).
-- 🧪 **78 Rust tests + 23 UI tests + 5 fuzz targets**, including tampered ciphertext, wrong fingerprints, low-order
+- 🧪 **80 Rust tests + 27 UI tests + 5 fuzz targets**, including tampered ciphertext, wrong fingerprints, low-order
   keys, path traversal, concurrent transfers, keychain migration, resuming after a lost connection,
   cancellation and real multicast discovery.
 
@@ -83,7 +83,7 @@ pnpm tauri build    # installers in target/release/bundle
 pnpm dev            # UI only, in a browser, with a simulated network (no Rust needed)
 ```
 
-The browser mode uses a mock backend; `?scene=transfers|incoming|queue|text|compose|multi|history|update|pairing|qr|qr-paired|drag|settings|empty`,
+The browser mode uses a mock backend; `?scene=transfers|incoming|queue|text|compose|multi|history|update|pairing|qr|qr-paired|scan|drag|settings|empty`,
 `&theme=dark`, `&lang=pl` and `&platform=android` (phone layout) freeze a given state, which is how
 the screenshots above were made.
 
@@ -103,7 +103,7 @@ To pair, open **Pair a phone** (QR icon) on the computer and tap the scan icon o
 
 ### Releases and updates
 
-Pushing a version tag (`git tag v0.1.0 && git push origin v0.1.0`) runs
+Pushing a version tag (such as `git tag v0.1.1 && git push origin v0.1.1`) runs
 [`.github/workflows/release.yml`](.github/workflows/release.yml). It builds the Windows installer, the
 Linux AppImage and `.deb`, and a signed Android APK, and attaches them to a **draft** release together
 with `latest.json`. Publishing the draft makes it the latest release.
@@ -169,9 +169,9 @@ flowchart LR
 ```
 crates/
   fastfile-core/   The engine: protocol, crypto, networking, file I/O. Tests in tests/, benchmark in examples/
-  fastfile-cli/    The `fastfile` command (stage 1 demo)
+  fastfile-cli/    The `fastfile` command
 apps/
-  desktop/         React UI (src/) + Tauri 2 shell (src-tauri/); Android/iOS from the same code (stage 3)
+  desktop/         React UI (src/) + Tauri 2 shell (src-tauri/), for desktops and Android
 fuzz/              cargo-fuzz targets for everything that parses bytes from the network or a QR code
 docs/              Architecture, protocol spec, security model, roadmap
 ```

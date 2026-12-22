@@ -62,7 +62,7 @@ const PHOTOS: FileMeta[] = [
   { index: 6, name: "Notes/exam.pdf", size: 880 * 1024 },
 ];
 const isPhoto = (name: string) => /\.(jpe?g|png|webp|gif)$/i.test(name);
-const SLIDES: FileMeta[] = [{ index: 0, name: "Prezentacja/slajdy.pdf", size: 18 * MiB }];
+const SLIDES: FileMeta[] = [{ index: 0, name: "Presentation/slajdy.pdf", size: 18 * MiB }];
 const VIDEO: FileMeta[] = [{ index: 0, name: "Vacation 2026.mp4", size: 4.2 * 1024 * MiB }];
 const LINK = "https://github.com/7sky-dev/FastFile/blob/main/docs/PROTOCOL.md";
 const HOUR = 3600_000;
@@ -136,6 +136,7 @@ export function createMockBackend(): Backend {
   const params = new URLSearchParams(location.search);
   const scene = params.get("scene");
   /** Progress fraction at which simulated transfers stop (screenshots). */
+  let cancelScan = () => {};
   const freezeAt = scene === "transfers" ? 0.62 : null;
 
   const handlers = new Map<string, Set<(payload: never) => void>>();
@@ -155,6 +156,7 @@ export function createMockBackend(): Backend {
     closeToTray: true,
     keepHistory: true,
     checkUpdates: true,
+    language: "system",
   };
   let history = seedHistory();
   let clipboard = LINK;
@@ -360,7 +362,13 @@ export function createMockBackend(): Backend {
       }
       return summary(desktop);
     },
-    scanQr: async () => (await sleep(600), DEMO_PAIRING_LINK),
+    scanQr: (onCamera) =>
+      new Promise((resolve, reject) => {
+        onCamera();
+        cancelScan = () => reject(new Error("cancelled"));
+        if (scene !== "scan") setTimeout(() => resolve(DEMO_PAIRING_LINK), 600);
+      }),
+    cancelScan: async () => cancelScan(),
     history: async () => history,
     clearHistory: async () => {
       history = [];
